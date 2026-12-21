@@ -16,9 +16,9 @@
 | 机型名称 | `ThinkPad brand name` 和 `Special brand name` 写入同一字段。前者自动添加 `ThinkPad `，后者填写完整名称。写入后程序读回并比较配置块。 |
 | 系统 UUID | 单独使用 `Assign UUID` 时，只有读到 16 字节全零才进入生成流程。全 `FF` 也会被当作已有值。换板向导最终确认后可以写入新 UUID。出现 `Written data is unmatch` 表示读回比较失败，程序仍可能继续显示结果。 |
 
-这些流程通过 `LenovoEeprom` 固件接口读写设备记录。步骤见 [V1.11 使用教程](Guide.md#zh)。
+这些流程通过 `LenovoEeprom` 固件接口读写设备记录。步骤见 [使用教程](../../Guide.md#zh)。
 
-菜单调用、INI 开关和字段校验的位置见 [参数说明和完整反汇编](analysis/README.md#zh)。
+菜单调用、INI 开关和字段校验的位置见 [参数说明和完整反汇编](README.md#zh)。
 
 ## English
 
@@ -32,6 +32,6 @@ I looked at `EFI/Boot/BootX64.efi` in `n1ctm07w.zip`, version **V1.11 (x64)**. T
 | Product name | `ThinkPad brand name` and `Special brand name` write the same field. The first adds `ThinkPad `, and the second takes the full name. The utility reads back and compares the configuration block after writing. |
 | System UUID | `Assign UUID` proceeds only after reading 16 zero bytes. An all-`FF` value is treated as an existing UUID. `Planar service` can write a new UUID at its final confirmation. `Written data is unmatch` means the readback comparison failed, even if the utility goes on to display a result. |
 
-The utility reaches these records through the firmware's `LenovoEeprom` interface. These findings describe the application code in this package. For the steps, see the [V1.11 user guide](Guide.md#english).
+The utility reaches these records through the firmware's `LenovoEeprom` interface. These findings describe the application code in this package. For the steps, see the [User Guide](../../Guide.md#english).
 
-See the [parameter reference and full disassembly](analysis/README.md#english) for the menu calls, INI settings, and field checks.
+See the [parameter reference and full disassembly](README.md#english) for the menu calls, INI settings, and field checks.

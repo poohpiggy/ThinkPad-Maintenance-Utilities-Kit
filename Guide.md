@@ -6,11 +6,11 @@
 
 ## 中文
 
-这是我整理的 ThinkPad 换板笔记，从制作维护 U 盘写到恢复机器信息和读回核对。用的是 [`n1ctm07w.zip`](n1ctm07w.zip) 里的 **ThinkPad Maintenance Utilities V1.11（X64）**。
+这是我整理的 ThinkPad 换板笔记，从制作维护 U 盘写到恢复机器信息和读回核对。主要以 [`v1.11/n1ctm07w.zip`](v1.11/n1ctm07w.zip) 里的 **ThinkPad Maintenance Utilities V1.11（X64）** 为例，仓库同时在 [`v1.20/`](v1.20/) 收录了包含 **V1.20（X64，`May.12.2023`）** 与 2025 年机型 `plnsrv.ini` 的完整 **Lenovo Golden Key U1 3.5.78**（[`v1.20/Lenovo-Golden-Key-U1-3.5.78.zip`](v1.20/Lenovo-Golden-Key-U1-3.5.78.zip)）。
 
 先翻一下对应型号的 Lenovo《硬件维护手册》。有些机型用其他版本，或指定使用 System Board Self-Repair Tool。
 
-想看工具内部是怎么判断的，可以翻 [EFI 分析笔记](EFI-Analysis.md#zh)。
+想看工具内部是怎么判断的，可以翻 [V1.11 EFI 分析笔记](v1.11/analysis/EFI-Analysis.md#zh) 或 [V1.20 EFI 分析笔记](v1.20/analysis/EFI-Analysis.md#zh)。
 
 ### 一、准备设备信息
 
@@ -107,7 +107,7 @@
 
 ### 可选：使用 `Planar service` 换板向导（高级菜单）
 
-如果你在 `tpconfig.ini` 中将 `hide_adv` 设为 `0` 启用了高级菜单，可以直接用 `1 - Planar service` 一次完成多项写入，细节见 [PLNSRV 分析](analysis/modules/PLNSRV.md#zh)。
+如果你在 `tpconfig.ini` 中将 `hide_adv` 设为 `0` 启用了高级菜单，可以直接用 `1 - Planar service` 一次完成多项写入，细节见 [PLNSRV 分析](v1.11/analysis/modules/PLNSRV.md#zh)。
 
 1. 进入 `1 - Planar service`，先按屏幕提示输入完整 `C0`（以 `1S` 开头，共 20 字符）并回车。
 
@@ -143,9 +143,9 @@
 
 ## English
 
-These are my notes on restoring machine information after a ThinkPad system board replacement. They cover **ThinkPad Maintenance Utilities V1.11 (x64)** in [`n1ctm07w.zip`](n1ctm07w.zip), from making the USB drive to checking the values afterward.
+These are my notes on restoring machine information after a ThinkPad system board replacement. The walkthrough uses **ThinkPad Maintenance Utilities V1.11 (x64)** in [`v1.11/n1ctm07w.zip`](v1.11/n1ctm07w.zip), from making the USB drive to checking the values afterward. The repository also includes the full **Lenovo Golden Key U1 3.5.78** package ([`v1.20/Lenovo-Golden-Key-U1-3.5.78.zip`](v1.20/Lenovo-Golden-Key-U1-3.5.78.zip)) with **V1.20 (x64, `May.12.2023`)** and a 2025 `plnsrv.ini`.
 
-Check the Lenovo Hardware Maintenance Manual for your exact model first. Some models call for a different version or the System Board Self-Repair Tool. For details on what V1.11 does with the values you enter, see the [EFI analysis notes](EFI-Analysis.md#english).
+Check the Lenovo Hardware Maintenance Manual for your exact model first. Some models call for a different version or the System Board Self-Repair Tool. For details on what the binaries do with the values you enter, see the [V1.11 EFI analysis notes](v1.11/analysis/EFI-Analysis.md#english) or [V1.20 EFI analysis notes](v1.20/analysis/EFI-Analysis.md#english).
 
 ### 1. Gather the original information
 
@@ -242,7 +242,7 @@ Both `C0` and `B0` use `Set system identification`. Check the device type and th
 
 ### Optional: Using the `Planar service` wizard (Advanced Menu)
 
-If you enabled the Advanced Menu by setting `hide_adv=0` in `tpconfig.ini`, `1 - Planar service` runs a guided flow that writes multiple fields together. See [PLNSRV notes](analysis/modules/PLNSRV.md#english) for the internal stages.
+If you enabled the Advanced Menu by setting `hide_adv=0` in `tpconfig.ini`, `1 - Planar service` runs a guided flow that writes multiple fields together. See [PLNSRV notes](v1.11/analysis/modules/PLNSRV.md#english) for the internal stages.
 
 1. Choose `1 - Planar service` and enter the full 20-character `C0` value starting with `1S`, then press Enter.
 
