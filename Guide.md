@@ -22,20 +22,21 @@
 | 主板条码（`B0`） | 当前主板标签或维修记录。若该机型使用 `8S` 条码，记下包含 `8S` 前缀的完整字符串。 |
 | 机型名称（`Brand name`） | 联想机型资料或旧板读出的产品名称。记下原有大小写和空格。 |
 | 系统 UUID | 从现有 BIOS 或系统读出并记录。仅在新板缺少有效 UUID 时生成。 |
+| 键盘语言 ID（部分 2020 年及之后机型） | 若机型换板后要求在 BIOS 中写入键盘语言 ID（例如 T490、X13 / X13 Yoga、L14/L15、T14s、T14/T15、X1 Yoga Gen 5、X1 Carbon Gen 8 等），记下对应的四位十六进制 ID（美式英语为 `0409`，完整对照表见包内 `plnsrv.ini` 的 `[Keyboard]` 节）。 |
 
-准备一只已经备份或可清空的 U 盘。接上目标 ThinkPad 的电源适配器，写入过程中保持供电。
+准备一只已经备份或可清空的 U 盘。联想官方维护盘指南强烈建议使用**容量最小**的 U 盘（制盘工具格式化为 FAT），并按目标 ThinkPad 的接口准备 USB-A 或 USB-C U 盘（部分机型仅提供 USB-C 接口）。如果机器尚未更新到最新可用 BIOS，按官方建议先更新 BIOS。接上目标 ThinkPad 的电源适配器，写入过程中保持供电。
 
 ### 二、在 Windows 制作维护 U 盘
 
 1. 将 `n1ctm07w.zip` 完整解压到一个文件夹。解压目录下应有 `usbfmtpw.exe`、`USBFMT.INI`、`plnsrv.ini`、`tpconfig.ini` 和 `EFI\Boot\BootX64.efi`。运行制盘工具时，让 `USBFMT.INI` 和 `EFI` 目录留在 `usbfmtpw.exe` 同级。
-2. 插入 U 盘。在资源管理器确认盘符和容量，运行 `usbfmtpw.exe`。如果 Windows 提示需要提升权限，用管理员身份重新打开程序。
-3. 在 `USB Format for FAT` 窗口选定刚确认的 U 盘盘符，点 `Start`。核对确认框里的盘符，再点 `OK`。**格式化会清空所选 U 盘。**
-4. 等待 `Format Complete` 或格式化成功提示。回到资源管理器打开 U 盘，卷标可能显示为 `LENOVOBIOS`。例如 U 盘盘符是 `E:`，引导文件应位于 `E:\EFI\Boot\BootX64.efi`。再核对 U 盘根目录里的 `plnsrv.ini` 和 `tpconfig.ini`，有缺失就把解压目录中的原件复制过去。完成后安全弹出 U 盘。
+2. 先拔掉电脑上其他无关的 U 盘，再插入要制作的 U 盘。在资源管理器确认盘符和容量，运行 `usbfmtpw.exe`。如果 Windows 提示需要提升权限，用管理员身份重新打开程序。
+3. 在 `USB Format for FAT` 窗口选定刚确认的 U 盘盘符（保持勾选 `UEFI`），点 `Start`。核对确认框里的盘符，再点 `OK`。**格式化会清空所选 U 盘。**
+4. 等待 `Format Complete` 或格式化成功提示。回到资源管理器打开 U 盘，卷标显示为 `LENOVOBIOS`。例如 U 盘盘符是 `E:`，引导文件应位于 `E:\EFI\Boot\BootX64.efi`。`usbfmtpw.exe` 不会自动复制配置文件，需把解压目录中的 `plnsrv.ini` 和 `tpconfig.ini` 直接复制到 **U 盘根目录**（不要放进子文件夹）。如需启用含 `Planar service` 的高级菜单，可把 U 盘根目录 `tpconfig.ini` 中的 `hide_adv=1` 改为 `hide_adv=0`，或使用联想 [Advanced Menu Config（DS545236）](https://support.lenovo.com/us/en/downloads/DS545236)（解压密码 `Lenovo`），同样只把文件放到根目录。完成后安全弹出 U 盘。
 
 ### 三、从维护 U 盘启动
 
 1. 在关机状态插入维护 U 盘。开机出现 ThinkPad 标志时，按该机型维护手册指定的按键。部分机型在标志画面按 `Esc` 进入维护工具。
-2. 如果机型支持从启动菜单选择设备，可在标志画面按 `F12`，选择 U 盘的 UEFI 启动项。如果 BIOS 提供 `UEFI/Legacy Boot` 选项，按机型手册使用 `UEFI Only`。
+2. 如果机型支持从启动菜单选择设备，可在标志画面按 `F12`，选择 U 盘的 UEFI 启动项（部分 U 盘主控在菜单里可能显示为 `USB FDD` 或类似名称）。如果 BIOS 提供 `UEFI/Legacy Boot` 选项，按机型手册使用 `UEFI Only`。
 3. 看到 `ThinkPad Maintenance Utilities V1.11(X64)` 后，按屏幕上的英文菜单名称选择。这份压缩包的 `tpconfig.ini` 配置为传统菜单，编号如下。
 
 | 传统菜单 | 用途 |
@@ -46,6 +47,8 @@
 | `9 - Exit (Shutdown)` | 退出并关机 |
 
 如果屏幕第一项显示 `1 - Planar service`（换板配置向导），上表前三项在该界面依次排在 `2`、`3`、`4`。例如，写整机序列号或主板条码时，直接选 `Set system identification`。
+
+> 版本差异说明：联想 2023 年发布的官方 SMSC 维护盘指南以 V1.15 / V1.20 为例，菜单中额外包含 `EEPROM Operations`、`PDT`、`Backup/Restore BIOS Settings`，`Set system identification` 支持写入 `CC`（Ship to Country Code），且在 X1 Carbon Gen 9 / X1 Yoga Gen 6 / X13 Yoga Gen 2 上会先弹出固件版本检查（需在 `tpconfig.ini` 取消 `;Skip_Check = 1` 注释跳过）。本仓库收录的 V1.11 不含固件版本检查画面，也不包含 `CC` 提示。
 
 ### 四、读取和恢复整机序列号与主板条码
 
@@ -88,6 +91,17 @@
 1. 仅在确认新主板缺少有效 UUID 时，从主菜单进入 `Assign UUID`。V1.11 只在读到 16 字节全零时继续生成 UUID。已有值会显示 `Valid UUID has been already stored.`，全 `FF` 也会触发这条提示。遇到异常占位值时，按该机型的维修流程处理。
 2. 在 `Change UUID. OK? [Y/N]` 提示处输入 `Y` 写入 UUID，并记录生成的值。若出现 `Written data is unmatch`，表示读回校验失败，即使工具随后仍显示 UUID。重启后按下一节读回复核。
 
+### 可选：使用 `Planar service` 换板向导（高级菜单）
+
+如果你在 `tpconfig.ini` 中将 `hide_adv` 设为 `0` 启用了高级菜单，可以直接用 `1 - Planar service` 一次完成多项写入，细节见 [PLNSRV 分析](analysis/modules/PLNSRV.md#zh)。
+
+1. 进入 `1 - Planar service`，先按屏幕提示输入完整 `C0`（以 `1S` 开头，共 20 字符）并回车。
+2. 工具会用前四位机器类型去查 `plnsrv.ini` 的 `[brand name]` 并显示匹配到的机型名称，确认无误输入 `1` 并回车。
+3. 若该机型固件要求配置键盘语言且 `plnsrv.ini` 中 `config_kb=1`，按提示输入四位十六进制键盘语言 ID（如 `0409`）。
+4. 随后确认是否生成新 UUID，并在最终汇总页 `Please confirm(1=YES, 0=NO & Go Back)` 输入 `1` 统一写入。完成后按 `9` 退出并关机。
+
+> Intel AMT 清除流程（参考联想官方 SMSC 指南）：需要清除新板 Intel AMT 时，官方流程会先用 `Planar service` 写入一条临时 `C0`（`1S` + 正确的 MTM + 8 位随机字母），按 `9` 关机后重新开机；机器可能显示 `Unconfiguration in Process` 并自动重启数次，等待全部重启完成并进入系统登录界面后，再次从维护 U 盘启动，按上述步骤重新写入机身底部标签上的真实 MTM 和序列号。
+
 ### 七、重启复核
 
 1. 退出工具并拔掉 U 盘。开机按 `F1` 进入 BIOS，核对可见的 MTM、整机 S/N 和 UUID，再确认正常启动且相关开机报错消失。
@@ -121,20 +135,21 @@ Record the original system information from the BIOS, the case label, or the rep
 | Board barcode (`B0`) | Replacement board label or repair record. If it uses an `8S` barcode, copy the entire string, including `8S`. |
 | Product name (`Brand name`) | Lenovo's model documentation or the name read from the old board. Keep the original capitalization and spaces. |
 | System UUID | Read it from the BIOS or the operating system. Generate one when the new board is missing a valid UUID. |
+| Keyboard language ID (select 2020+ models) | Some models released in 2020 and later require entering a four-digit hex keyboard language ID after board replacement (for example, T490, X13 / X13 Yoga, L14/L15, T14s, T14/T15, X1 Yoga Gen 5, and X1 Carbon Gen 8). US English is `0409`; see `[Keyboard]` in `plnsrv.ini` for the full list. |
 
-Use a USB drive you can erase and keep the ThinkPad plugged into AC power while writing the values.
+Use a USB drive you can erase. Lenovo's official SMSC installation guide strongly recommends using the **smallest capacity** USB flash drive available (the formatter uses FAT) and picking a USB-A or USB-C drive matching the ThinkPad's ports (some models only have USB-C). If the system is not already on the latest available BIOS, Lenovo recommends updating it first. Keep the ThinkPad plugged into AC power while writing the values.
 
 ### 2. Make the maintenance USB drive in Windows
 
 1. Extract all of `n1ctm07w.zip` to a folder. It should contain `usbfmtpw.exe`, `USBFMT.INI`, `plnsrv.ini`, `tpconfig.ini`, and `EFI\Boot\BootX64.efi`. Keep `USBFMT.INI` and the `EFI` folder next to `usbfmtpw.exe` when you run it.
-2. Plug in the USB drive. Check its drive letter and capacity in File Explorer, then run `usbfmtpw.exe`. Run it as administrator if Windows asks for elevation.
-3. In `USB Format for FAT`, select the drive letter you checked and click `Start`. Check it again in the confirmation dialog and click `OK`. **Formatting erases the selected USB drive.**
-4. Wait for `Format Complete` or the success message. Open the USB drive in File Explorer. Its label may be `LENOVOBIOS`. For drive `E:`, the boot file should be at `E:\EFI\Boot\BootX64.efi`. Check for `plnsrv.ini` and `tpconfig.ini` in the root of the USB drive, and copy any missing file from the extracted folder. Eject the drive when finished.
+2. Unplug all other USB flash drives first, then plug in the target USB drive. Check its drive letter and capacity in File Explorer, then run `usbfmtpw.exe`. Run it as administrator if Windows asks for elevation.
+3. In `USB Format for FAT`, select the drive letter you checked (keep `UEFI` checked) and click `Start`. Check it again in the confirmation dialog and click `OK`. **Formatting erases the selected USB drive.**
+4. Wait for `Format Complete` or the success message. Open the USB drive in File Explorer. Its volume label will be `LENOVOBIOS`, and for drive `E:`, the boot file should be at `E:\EFI\Boot\BootX64.efi`. `usbfmtpw.exe` does not copy the INI files automatically, so copy `plnsrv.ini` and `tpconfig.ini` from the extracted folder directly to the **root of the USB drive** (not inside a subfolder). To enable the Advanced Menu with `Planar service`, set `hide_adv=0` in `tpconfig.ini` on the USB root, or extract Lenovo's [Advanced Menu Config (`DS545236`)](https://support.lenovo.com/us/en/downloads/DS545236) (unzip password `Lenovo`) directly into the USB root without creating a subfolder. Eject the drive when finished.
 
 ### 3. Start the maintenance utility
 
 1. With the ThinkPad off, plug in the maintenance USB drive. Power on and use the startup key given in your model's maintenance manual. Some models enter the utility when you press `Esc` at the ThinkPad logo.
-2. If your model supports a boot menu, press `F12` at the logo and select the UEFI entry for the USB drive. If your BIOS offers `UEFI/Legacy Boot`, follow the model's manual for using `UEFI Only`.
+2. If your model supports a boot menu, press `F12` at the logo and select the UEFI entry for the USB drive (depending on the drive vendor, it may appear as `USB FDD` or a similar name). If your BIOS offers `UEFI/Legacy Boot`, follow the model's manual for using `UEFI Only`.
 3. When you see `ThinkPad Maintenance Utilities V1.11(X64)`, select entries by their names. The included `tpconfig.ini` selects the traditional menu.
 
 | Traditional menu | What it does |
@@ -145,6 +160,8 @@ Use a USB drive you can erase and keep the ThinkPad plugged into AC power while 
 | `9 - Exit (Shutdown)` | Exit and power off. |
 
 If the first item is `1 - Planar service`, the first three functions in the table appear at `2`, `3`, and `4`. To work on a system serial number or a board barcode, look for `Set system identification`.
+
+> Version differences: Lenovo's June 2023 SMSC installation guide shows newer releases (V1.15 / V1.20), which add menu items such as `EEPROM Operations`, `PDT`, and `Backup/Restore BIOS Settings`, support `CC` (Ship to Country Code) under `Set system identification`, and display a firmware version checker on ThinkPad X1 Carbon Gen 9, X1 Yoga Gen 6, and X13 Yoga Gen 2 (bypassed in those releases by uncommenting `;Skip_Check = 1` in `tpconfig.ini`). V1.11 in this repository does not include that firmware checker or the `CC` prompt.
 
 ### 4. Restore the system serial number and board barcode
 
@@ -187,6 +204,17 @@ Both `C0` and `B0` use `Set system identification`. Check the device type and th
 1. If the replacement board has no valid UUID, choose `Assign UUID`. V1.11 proceeds only when it reads 16 zero bytes. An existing value produces `Valid UUID has been already stored.` An all-`FF` value also produces this message. For a placeholder like this, check the model's repair procedure.
 2. At `Change UUID. OK? [Y/N]`, enter `Y` and record the generated UUID. `Written data is unmatch` means the readback comparison failed, even if the utility goes on to display a UUID. After restarting, check the stored value as described below.
 
+### Optional: Using the `Planar service` wizard (Advanced Menu)
+
+If you enabled the Advanced Menu by setting `hide_adv=0` in `tpconfig.ini`, `1 - Planar service` runs a guided flow that writes multiple fields together. See [PLNSRV notes](analysis/modules/PLNSRV.md#english) for the internal stages.
+
+1. Choose `1 - Planar service` and enter the full 20-character `C0` value starting with `1S`, then press Enter.
+2. The wizard looks up the four-character machine type in `[brand name]` inside `plnsrv.ini` and displays the matched product name. Enter `1` to accept it.
+3. If the system's firmware requires a keyboard language ID and `config_kb=1` is set in `plnsrv.ini`, enter the four-digit hex keyboard language ID (such as `0409`).
+4. Confirm UUID generation if prompted, then review the summary and enter `1` at `Please confirm(1=YES, 0=NO & Go Back)` to write all pending values. Enter `9` to exit and power off.
+
+> Intel AMT clear procedure (from Lenovo's SMSC guide): When clearing Intel AMT on a replacement board, Lenovo's procedure runs `Planar service` twice. First enter a dummy `C0` (`1S` + the correct MTM + 8 random letters), exit with `9` to power off, and power the system back on. It may display `Unconfiguration in Process` and reboot several times—let it finish booting to the logon screen, then boot back into the Maintenance Utility and re-enter the real MTM and serial number from the base cover label.
+
 ### 7. Verify after restarting
 
 1. Exit the utility and remove the USB drive. At startup, press `F1` to enter the BIOS and check the MTM, system serial number, and UUID it displays. Then confirm the machine boots and the related startup error is gone.
@@ -207,6 +235,8 @@ Both `C0` and `B0` use `Set system identification`. Check the device type and th
 ## 参考来源 / References
 
 - 我找到 `n1ctm07w.zip` 的帖子 / Where I found `n1ctm07w.zip` · [MODXI · Golden Key U1 Tool](https://modxi.com/threads/golden-key-u1-tool-dmi-editor-laptop-lenovo-boot-usb.2004/)
+- [Lenovo SMSC · Maintenance Disk Installation（2023-06-23）](https://p2-ofp.static.pub/SMSC/guides_maintenancedisk_installation.pdf)
+- [Lenovo Advanced Menu Config（DS545236）](https://support.lenovo.com/us/en/downloads/DS545236)
 - [Lenovo ThinkPad Maintenance Utilities 支持入口](https://support.lenovo.com/us/en/downloads/ds102472)
 - [Lenovo ThinkPad X1 Carbon Gen 9 官方手册下载页](https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/thinkpad-x-series-laptops/thinkpad-x1-carbon-9th-gen-type-20xw-20xx/document-userguide)
 - [Lenovo X1 Carbon Gen 9 和 X1 Yoga Gen 6 用户指南](https://download.lenovo.com/pccbbs/mobiles_pdf/x1_carbon_gen9_x1_yoga_gen6_ug_en.pdf)
