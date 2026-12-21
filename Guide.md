@@ -29,9 +29,17 @@
 ### 二、在 Windows 制作维护 U 盘
 
 1. 将 `n1ctm07w.zip` 完整解压到一个文件夹。解压目录下应有 `usbfmtpw.exe`、`USBFMT.INI`、`plnsrv.ini`、`tpconfig.ini` 和 `EFI\Boot\BootX64.efi`。运行制盘工具时，让 `USBFMT.INI` 和 `EFI` 目录留在 `usbfmtpw.exe` 同级。
+
+   ![解压后的目录结构](images/extracted-folder.png)
+
 2. 先拔掉电脑上其他无关的 U 盘，再插入要制作的 U 盘。在资源管理器确认盘符和容量，运行 `usbfmtpw.exe`。如果 Windows 提示需要提升权限，用管理员身份重新打开程序。
 3. 在 `USB Format for FAT` 窗口选定刚确认的 U 盘盘符（保持勾选 `UEFI`），点 `Start`。核对确认框里的盘符，再点 `OK`。**格式化会清空所选 U 盘。**
+
+   ![USB Format for FAT 窗口](images/usbfmtpw-window.png)
+
 4. 等待 `Format Complete` 或格式化成功提示。回到资源管理器打开 U 盘，卷标显示为 `LENOVOBIOS`。例如 U 盘盘符是 `E:`，引导文件应位于 `E:\EFI\Boot\BootX64.efi`。`usbfmtpw.exe` 不会自动复制配置文件，需把解压目录中的 `plnsrv.ini` 和 `tpconfig.ini` 直接复制到 **U 盘根目录**（不要放进子文件夹）。如需启用含 `Planar service` 的高级菜单，可把 U 盘根目录 `tpconfig.ini` 中的 `hide_adv=1` 改为 `hide_adv=0`，或使用联想 [Advanced Menu Config（DS545236）](https://support.lenovo.com/us/en/downloads/DS545236)（解压密码 `Lenovo`），同样只把文件放到根目录。完成后安全弹出 U 盘。
+
+   ![U 盘根目录正确与错误结构对照](images/usb-root-layout.png)
 
 ### 三、从维护 U 盘启动
 
@@ -48,15 +56,21 @@
 
 如果屏幕第一项显示 `1 - Planar service`（换板配置向导），上表前三项在该界面依次排在 `2`、`3`、`4`。例如，写整机序列号或主板条码时，直接选 `Set system identification`。
 
+![高级菜单界面示例](images/advanced-menu.jpg)
+
 > 版本差异说明：联想 2023 年发布的官方 SMSC 维护盘指南以 V1.15 / V1.20 为例，菜单中额外包含 `EEPROM Operations`、`PDT`、`Backup/Restore BIOS Settings`，`Set system identification` 支持写入 `CC`（Ship to Country Code），且在 X1 Carbon Gen 9 / X1 Yoga Gen 6 / X13 Yoga Gen 2 上会先弹出固件版本检查（需在 `tpconfig.ini` 取消 `;Skip_Check = 1` 注释跳过）。本仓库收录的 V1.11 不含固件版本检查画面，也不包含 `CC` 提示。
 
 ### 四、读取和恢复整机序列号与主板条码
 
 `C0` 和 `B0` 都在 `Set system identification`，使用同一套读写菜单。每次确认前看清设备类型和待写内容。
 
+![Set system identification 菜单](images/serupdt-menu.png)
+
 #### 整机序列号和 MTM（C0）
 
-1. 进入 `Set system identification`，选 `2 - Read S/N data from EEPROM`，查看并记录现有 `C0`。与原机资料一致的话，直接保留。
+1. 进入 `Set system identification`，选 `2 - Read S/N data from EEPROM`，查看并记录现有 `C0`。与原机资料一致的话，直接保留。（下图取自新版官方指南，末尾的 `CC` 仅在新版中出现。）
+
+   ![Read S/N data from EEPROM 读回示例](images/serupdt-read.png)
 2. **`C0` 的填写格式是 `1S` 开头 + `Type` 码 + `SN` 码。** 三段直接拼接，保留前导零。`Type` 码通常填完整的机器类型型号（MTM），`SN` 码填原机的整机序列号。V1.11 对 `1S` 开头的 `C0` 字符串检查总长度 **20 个字符**，其中包含前缀。若标签另列 Product ID，按该机型的维修资料选择对应的值。
 
    以下用虚构号码演示拼接。`20S0` 是示例的前四位机器类型，`20S0002ABC` 才是完整的 `Type` 码。
@@ -96,9 +110,17 @@
 如果你在 `tpconfig.ini` 中将 `hide_adv` 设为 `0` 启用了高级菜单，可以直接用 `1 - Planar service` 一次完成多项写入，细节见 [PLNSRV 分析](analysis/modules/PLNSRV.md#zh)。
 
 1. 进入 `1 - Planar service`，先按屏幕提示输入完整 `C0`（以 `1S` 开头，共 20 字符）并回车。
+
+   ![Planar service 输入 1S 整机序列号](images/planar-service-sn.jpg)
+
 2. 工具会用前四位机器类型去查 `plnsrv.ini` 的 `[brand name]` 并显示匹配到的机型名称，确认无误输入 `1` 并回车。
+
+   ![Planar service 确认机型名称](images/planar-service-brand.jpg)
+
 3. 若该机型固件要求配置键盘语言且 `plnsrv.ini` 中 `config_kb=1`，按提示输入四位十六进制键盘语言 ID（如 `0409`）。
 4. 随后确认是否生成新 UUID，并在最终汇总页 `Please confirm(1=YES, 0=NO & Go Back)` 输入 `1` 统一写入。完成后按 `9` 退出并关机。
+
+   ![Planar service 汇总确认与写入结果](images/planar-service-confirm.jpg)
 
 > Intel AMT 清除流程（参考联想官方 SMSC 指南）：需要清除新板 Intel AMT 时，官方流程会先用 `Planar service` 写入一条临时 `C0`（`1S` + 正确的 MTM + 8 位随机字母），按 `9` 关机后重新开机；机器可能显示 `Unconfiguration in Process` 并自动重启数次，等待全部重启完成并进入系统登录界面后，再次从维护 U 盘启动，按上述步骤重新写入机身底部标签上的真实 MTM 和序列号。
 
@@ -142,9 +164,17 @@ Use a USB drive you can erase. Lenovo's official SMSC installation guide strongl
 ### 2. Make the maintenance USB drive in Windows
 
 1. Extract all of `n1ctm07w.zip` to a folder. It should contain `usbfmtpw.exe`, `USBFMT.INI`, `plnsrv.ini`, `tpconfig.ini`, and `EFI\Boot\BootX64.efi`. Keep `USBFMT.INI` and the `EFI` folder next to `usbfmtpw.exe` when you run it.
+
+   ![Extracted folder structure](images/extracted-folder.png)
+
 2. Unplug all other USB flash drives first, then plug in the target USB drive. Check its drive letter and capacity in File Explorer, then run `usbfmtpw.exe`. Run it as administrator if Windows asks for elevation.
 3. In `USB Format for FAT`, select the drive letter you checked (keep `UEFI` checked) and click `Start`. Check it again in the confirmation dialog and click `OK`. **Formatting erases the selected USB drive.**
+
+   ![USB Format for FAT window](images/usbfmtpw-window.png)
+
 4. Wait for `Format Complete` or the success message. Open the USB drive in File Explorer. Its volume label will be `LENOVOBIOS`, and for drive `E:`, the boot file should be at `E:\EFI\Boot\BootX64.efi`. `usbfmtpw.exe` does not copy the INI files automatically, so copy `plnsrv.ini` and `tpconfig.ini` from the extracted folder directly to the **root of the USB drive** (not inside a subfolder). To enable the Advanced Menu with `Planar service`, set `hide_adv=0` in `tpconfig.ini` on the USB root, or extract Lenovo's [Advanced Menu Config (`DS545236`)](https://support.lenovo.com/us/en/downloads/DS545236) (unzip password `Lenovo`) directly into the USB root without creating a subfolder. Eject the drive when finished.
+
+   ![Correct vs. incorrect USB root layout](images/usb-root-layout.png)
 
 ### 3. Start the maintenance utility
 
@@ -161,15 +191,21 @@ Use a USB drive you can erase. Lenovo's official SMSC installation guide strongl
 
 If the first item is `1 - Planar service`, the first three functions in the table appear at `2`, `3`, and `4`. To work on a system serial number or a board barcode, look for `Set system identification`.
 
+![Advanced menu example](images/advanced-menu.jpg)
+
 > Version differences: Lenovo's June 2023 SMSC installation guide shows newer releases (V1.15 / V1.20), which add menu items such as `EEPROM Operations`, `PDT`, and `Backup/Restore BIOS Settings`, support `CC` (Ship to Country Code) under `Set system identification`, and display a firmware version checker on ThinkPad X1 Carbon Gen 9, X1 Yoga Gen 6, and X13 Yoga Gen 2 (bypassed in those releases by uncommenting `;Skip_Check = 1` in `tpconfig.ini`). V1.11 in this repository does not include that firmware checker or the `CC` prompt.
 
 ### 4. Restore the system serial number and board barcode
 
 Both `C0` and `B0` use `Set system identification`. Check the device type and the value before entering it.
 
+![Set system identification menu](images/serupdt-menu.png)
+
 #### System serial number and MTM (`C0`)
 
-1. Open `Set system identification` and choose `2 - Read S/N data from EEPROM`. Record the current `C0`. Keep it if it matches the original machine information.
+1. Open `Set system identification` and choose `2 - Read S/N data from EEPROM`. Record the current `C0`. Keep it if it matches the original machine information. (The screenshot below comes from a newer Lenovo guide; `CC` only appears in newer versions.)
+
+   ![Read S/N data from EEPROM output example](images/serupdt-read.png)
 2. **Build `C0` as `1S` + `Type` + `SN`.** Join the three parts directly and keep any leading zeroes. `Type` is usually the full MTM. `SN` is the original system serial number. V1.11 checks for **20 characters** including `1S`. If the label also lists a Product ID, check your model's maintenance documentation for which value to use.
 
    This example uses made-up values. `20S0` is the four-character machine type, and `20S0002ABC` is the full `Type` value.
@@ -209,9 +245,17 @@ Both `C0` and `B0` use `Set system identification`. Check the device type and th
 If you enabled the Advanced Menu by setting `hide_adv=0` in `tpconfig.ini`, `1 - Planar service` runs a guided flow that writes multiple fields together. See [PLNSRV notes](analysis/modules/PLNSRV.md#english) for the internal stages.
 
 1. Choose `1 - Planar service` and enter the full 20-character `C0` value starting with `1S`, then press Enter.
+
+   ![Planar service entering 1S serial number](images/planar-service-sn.jpg)
+
 2. The wizard looks up the four-character machine type in `[brand name]` inside `plnsrv.ini` and displays the matched product name. Enter `1` to accept it.
+
+   ![Planar service confirming brand name](images/planar-service-brand.jpg)
+
 3. If the system's firmware requires a keyboard language ID and `config_kb=1` is set in `plnsrv.ini`, enter the four-digit hex keyboard language ID (such as `0409`).
 4. Confirm UUID generation if prompted, then review the summary and enter `1` at `Please confirm(1=YES, 0=NO & Go Back)` to write all pending values. Enter `9` to exit and power off.
+
+   ![Planar service final confirmation and write result](images/planar-service-confirm.jpg)
 
 > Intel AMT clear procedure (from Lenovo's SMSC guide): When clearing Intel AMT on a replacement board, Lenovo's procedure runs `Planar service` twice. First enter a dummy `C0` (`1S` + the correct MTM + 8 random letters), exit with `9` to power off, and power the system back on. It may display `Unconfiguration in Process` and reboot several times—let it finish booting to the logon screen, then boot back into the Maintenance Utility and re-enter the real MTM and serial number from the base cover label.
 
