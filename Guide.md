@@ -41,6 +41,8 @@
 
    ![U 盘根目录正确与错误结构对照](images/usb-root-layout.png)
 
+> 如果使用 [`v1.20/Lenovo-Golden-Key-U1-3.5.78.zip`](v1.20/Lenovo-Golden-Key-U1-3.5.78.zip)（完整 Golden Key U1）：用 `usbfmtpw.exe` 格式化时文件系统选 **FAT32**，完成后把压缩包内的全部文件解压复制到 U 盘根目录（提示重复文件选覆盖）；从 U 盘启动后，在 U1 菜单选择 `MTM/SN/PN/UUID Flash Tool` 即可自动进入 ThinkPad Maintenance Utilities V1.20（x64 机型运行 `BootX64t.efi`，ARM64 机型运行 `bootaa64t.efi`）。
+
 ### 三、从维护 U 盘启动
 
 1. 在关机状态插入维护 U 盘。开机出现 ThinkPad 标志时，按该机型维护手册指定的按键。部分机型在标志画面按 `Esc` 进入维护工具。
@@ -58,7 +60,7 @@
 
 ![高级菜单界面示例](images/advanced-menu.jpg)
 
-> 版本差异说明：联想 2023 年发布的官方 SMSC 维护盘指南以 V1.15 / V1.20 为例，菜单中额外包含 `EEPROM Operations`、`PDT`、`Backup/Restore BIOS Settings`，`Set system identification` 支持写入 `CC`（Ship to Country Code），且在 X1 Carbon Gen 9 / X1 Yoga Gen 6 / X13 Yoga Gen 2 上会先弹出固件版本检查（需在 `tpconfig.ini` 取消 `;Skip_Check = 1` 注释跳过）。本仓库收录的 V1.11 不含固件版本检查画面，也不包含 `CC` 提示。
+> 版本差异说明：联想 2023 年发布的官方 SMSC 维护盘指南以 V1.15 / V1.20 为例，菜单中额外包含 `EEPROM Operations`、`PDT`、`Backup/Restore BIOS Settings`，`Set system identification` 支持写入 `CC`（Ship to Country Code），且在 X1 Carbon Gen 9 / X1 Yoga Gen 6 / X13 Yoga Gen 2 上会先弹出固件版本检查（需在 `tpconfig.ini` 取消 `;Skip_Check = 1` 注释跳过）。仓库的 [`v1.11/`](v1.11/) 不含固件版本检查画面与 `CC` 提示；需要这些新特性或 2025 年新款机型 `plnsrv.ini` 时，可直接使用 [`v1.20/`](v1.20/)。
 
 ### 四、读取和恢复整机序列号与主板条码
 
@@ -176,6 +178,8 @@ Use a USB drive you can erase. Lenovo's official SMSC installation guide strongl
 
    ![Correct vs. incorrect USB root layout](images/usb-root-layout.png)
 
+> If you use [`v1.20/Lenovo-Golden-Key-U1-3.5.78.zip`](v1.20/Lenovo-Golden-Key-U1-3.5.78.zip) (full Golden Key U1): select **FAT32** in `usbfmtpw.exe`, then extract and copy all contents of the archive to the USB root (overwriting existing files when prompted). After booting from the USB drive, choose `MTM/SN/PN/UUID Flash Tool` to launch ThinkPad Maintenance Utilities V1.20 (`BootX64t.efi` on x64 ThinkPads, `bootaa64t.efi` on ARM64 ThinkPads).
+
 ### 3. Start the maintenance utility
 
 1. With the ThinkPad off, plug in the maintenance USB drive. Power on and use the startup key given in your model's maintenance manual. Some models enter the utility when you press `Esc` at the ThinkPad logo.
@@ -193,7 +197,7 @@ If the first item is `1 - Planar service`, the first three functions in the tabl
 
 ![Advanced menu example](images/advanced-menu.jpg)
 
-> Version differences: Lenovo's June 2023 SMSC installation guide shows newer releases (V1.15 / V1.20), which add menu items such as `EEPROM Operations`, `PDT`, and `Backup/Restore BIOS Settings`, support `CC` (Ship to Country Code) under `Set system identification`, and display a firmware version checker on ThinkPad X1 Carbon Gen 9, X1 Yoga Gen 6, and X13 Yoga Gen 2 (bypassed in those releases by uncommenting `;Skip_Check = 1` in `tpconfig.ini`). V1.11 in this repository does not include that firmware checker or the `CC` prompt.
+> Version differences: Lenovo's June 2023 SMSC installation guide shows newer releases (V1.15 / V1.20), which add menu items such as `EEPROM Operations`, `PDT`, and `Backup/Restore BIOS Settings`, support `CC` (Ship to Country Code) under `Set system identification`, and display a firmware version checker on ThinkPad X1 Carbon Gen 9, X1 Yoga Gen 6, and X13 Yoga Gen 2 (bypassed in those releases by uncommenting `;Skip_Check = 1` in `tpconfig.ini`). [`v1.11/`](v1.11/) does not include that firmware checker or the `CC` prompt; use [`v1.20/`](v1.20/) when you need those features or the 2025 `plnsrv.ini`.
 
 ### 4. Restore the system serial number and board barcode
 

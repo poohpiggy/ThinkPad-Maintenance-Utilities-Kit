@@ -2,7 +2,7 @@
 
 [中文](#zh) · [English](#english)
 
-[下载完整列表 / Download the full listings](BootX64-v1.20-disassembly.zip)
+[下载 x64 完整列表 / Download x64 listings](BootX64-v1.20-disassembly.zip) · [下载 ARM64 完整列表 / Download ARM64 listing](BootAA64-v1.20-disassembly.zip)
 
 <a name="zh"></a>
 
@@ -40,6 +40,18 @@
 | `SERUPDT` · `CC` 国家代码 | V1.20 新增 `Ship to Country Code`（`CC`），调用校验函数 `0x6EE4`，写入时跳过 `C0` 的首字节高位置位（`bts eax, 7`）。 | `0x74D9`、`0x7779`、`0x789F–0x78BA`（调用 `0x6EE4`），`0x832E` |
 | `AUTOUUID` · 全 `FF` 判断 | 循环内 `movsx eax, byte ptr [rcx + rax]` 将 `0xFF` 符号扩展为 `-1`，与 `0x000000FF` 比较永远不等，因此全 `FF` 仍触发 `Valid UUID has been already stored.`。 | `0x2CEB–0x2CF4` |
 
+### ARM64 镜像（`bootaa64t.efi`）
+
+`BootAA64-v1.20-disassembly.zip` 对应 `MTMSN/ThinkPad/bootaa64t.efi`（PE32+ ARM64，Machine `0xAA64`，Subsystem `10`，未签名，1,355,776 字节，入口 RVA `0x0A9260`）。全镜像使用 Capstone 5.0.7 按 AArch64 解码，可逐字节重建原文件。
+
+- **SHA-256**：`bce0b48c357f283d7c68167e6766ef55437e6c07cad87a3fe90d1b3a0f8cec8e`
+- **区段**：`.text`（`0x001000–0x0C8FFF`，可执行）、`.data`（`0x0C9000–0x148FFF`）、`.reloc`（`0x149000–0x14AFFF`）
+- **关键位置**：
+  - 主菜单字符串表：`0x0D9AA8–0x0DAC76`（`1 - Planar service` 至 `5 - EERPOM Operations`、`9 - Exit (Shutdown)`）
+  - `tpconfig.ini` 开关字符串：`0x0C8998`（`Skip_Check`）、`0x0C89C8`（`tpconfig.ini`）、`0x0C8CB8`（`hide_adv`）、`0x0C8CF8`（`hide_eep_init`）
+  - `SERUPDT` 国家代码提示：`0x0C366A`（`Ship to Country`）
+  - `AUTOUUID` 全 `FF` 判断：`0x080E00–0x080E24`（`ldrb` 无符号字节加载比对 `0xFF`，全 `FF` 跳转 `0x080CD8` 生成新 UUID；否则加载 `0x0C3DB8` 的 `Valid UUID has been already stored.`）
+
 <a name="english"></a>
 
 ## English
@@ -75,3 +87,15 @@ Start with `layout.tsv` for the outer EFI and each of the 11 embedded images' fi
 | `SERUPDT` · `C0` / `B0` | Checks 20 characters (`0x14`) for `C0` and 21 characters after `8S` for `B0`. | `0x765E–0x766D` / `0x835F–0x836E` (`C0`), `0x76B5` / `0x83B6` (`B0`) |
 | `SERUPDT` · `CC` country code | New `Ship to Country Code` (`CC`) path calling validator `0x6EE4`; skips the first-byte high-bit flag (`bts eax, 7`) used for `C0`. | `0x74D9`, `0x7779`, `0x789F–0x78BA` (calls `0x6EE4`), `0x832E` |
 | `AUTOUUID` · all-`FF` check | `movsx eax, byte ptr [rcx + rax]` sign-extends `0xFF` to `-1`, which never equals `0x000000FF`, so an all-`FF` UUID still triggers `Valid UUID has been already stored.`. | `0x2CEB–0x2CF4` |
+
+### ARM64 image (`bootaa64t.efi`)
+
+`BootAA64-v1.20-disassembly.zip` covers `MTMSN/ThinkPad/bootaa64t.efi` (monolithic PE32+ ARM64, Machine `0xAA64`, Subsystem `10`, unsigned, 1,355,776 bytes, entry RVA `0x0A9260`). The listing is decoded with Capstone 5.0.7 (AArch64) and reconstructs the entire binary byte for byte.
+
+- **SHA-256**: `bce0b48c357f283d7c68167e6766ef55437e6c07cad87a3fe90d1b3a0f8cec8e`
+- **Sections**: `.text` (`0x001000–0x0C8FFF`, executable), `.data` (`0x0C9000–0x148FFF`), `.reloc` (`0x149000–0x14AFFF`)
+- **Key locations**:
+  - Main menu strings: `0x0D9AA8–0x0DAC76` (`1 - Planar service` through `5 - EERPOM Operations`, `9 - Exit (Shutdown)`)
+  - `tpconfig.ini` keys: `0x0C8998` (`Skip_Check`), `0x0C89C8` (`tpconfig.ini`), `0x0C8CB8` (`hide_adv`), `0x0C8CF8` (`hide_eep_init`)
+  - `SERUPDT` country code prompt: `0x0C366A` (`Ship to Country`)
+  - `AUTOUUID` all-`FF` check: `0x080E00–0x080E24` (unsigned `ldrb` comparison against `0xFF`; all-`FF` branches to `0x080CD8` to generate a new UUID instead of printing `Valid UUID has been already stored.` at `0x0C3DB8`)
